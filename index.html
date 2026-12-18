@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasas e índices · @brandoniagustin</title>
+<style>
+  :root{--bg:#0d1117;--panel:#151b23;--panel2:#1b222c;--line:#2a333f;--txt:#e6edf3;--mut:#8b97a6;--up:#2fbf71;--down:#f0616d;--acc:#d6a84b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  main{padding:20px 28px 10px;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .card h2{margin:0 0 4px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .card .bajada{color:var(--mut);font-size:12.5px;margin:0 0 12px}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .kpi .n{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .kpi .s{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .v{font-size:26px;font-weight:800;margin-top:6px}
+  .kpi .d{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+  .kpi svg{width:100%;height:34px;display:block;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .chip{font:inherit;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .chip.on{color:var(--txt);border-color:var(--line2);background:var(--chip)}
+  .chip.per.on{background:var(--acc);color:#0b1220;border-color:var(--acc)}
+  .sep{flex:1}
+  .graf{position:relative}
+  .graf svg{width:100%;height:auto;display:block}
+  .tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .tip b{display:block;margin-bottom:3px}
+  .tip span{display:flex;justify-content:space-between;gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{color:var(--mut);font-weight:600;font-size:12px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--row);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td:first-child{white-space:normal}
+  td small{color:var(--mut)}
+  tr.grupo td{color:var(--acc);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-top:14px;border-bottom:1px solid var(--line)}
+  tbody tr:not(.grupo):hover td{background:var(--hover)}
+  .scroll{overflow-x:auto}
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  .vacio{color:var(--mut);font-size:13px;padding:12px 0}
+  footer{color:var(--mut);font-size:12px;padding:6px 28px 28px;line-height:1.6}
+  footer .disc{margin-top:6px}
+  @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:1000px){ main{padding:16px} .grid2{grid-template-columns:1fr} footer{padding:6px 16px 24px} }
+  @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi .v{font-size:22px} }
+</style>
+<style id="tema-dia-noche">
+:root{--line2:#3a4656;--row:#212935;--hover:#18202a;--track:#1f2731;--deep:#111720;--hi:#fff;--txt2:#c9d1d9;--tip:#0d1117f2;--soft:#ffffff0d;--chip:#232b36;
+ --tint-up:#1f3a2b;--tint-down:#3a1f24;--tint-usd:#123a3c;--tint-dl:#3a3018;--t-gold:#e9cf98;--t-up2:#5fd395;--t-blue2:#8fb0f5;--t-red2:#e58b89;color-scheme:dark}
+:root[data-tema=dia]{--bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#d9dee5;--txt:#1b2129;--mut:#5d6878;--up:#15803d;--down:#c62f3a;--acc:#b7861b;
+ --line2:#c3cad3;--row:#e6e9ee;--hover:#f0f3f7;--track:#e4e8ee;--deep:#f7f9fb;--hi:#0f1720;--txt2:#38424f;--tip:#fffffff5;--soft:#0000000a;--chip:#e9edf2;
+ --tint-up:#dcf3e4;--tint-down:#fbe1e3;--tint-usd:#d8f1f2;--tint-dl:#f6ecd2;--t-gold:#8a6414;--t-up2:#15803d;--t-blue2:#2f5fd0;--t-red2:#b4232f;color-scheme:light}
+:root[data-tema=dia] body{background:var(--bg);color:var(--txt)}
+:root[data-tema=dia] [style*="box-shadow"],:root[data-tema=dia] .tip{box-shadow:0 6px 24px rgba(20,30,45,.14)!important}
+[stroke="var(--line2)"]{stroke:var(--line2)}[stroke="var(--mut)"]{stroke:var(--mut)}[stroke="var(--row)"]{stroke:var(--row)}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+<style id="cabecera-argy">
+/* cabecera común del sitio (mismo estilo que FCI) */
+:root{--acab-hi:#fff;--acab-mut:#8b97a6;--acab-txt:#e6edf3;--acab-line:#2a333f;--acab-cel:#74acdf;--acab-sombra:0 2px 10px rgba(13,17,23,.85),0 0 2px rgba(13,17,23,.9)}
+:root[data-tema=dia]{--acab-hi:#0f1720;--acab-mut:#5d6878;--acab-txt:#1b2129;--acab-line:#d9dee5;--acab-cel:#3f7fbf;--acab-sombra:none}
+.acab{position:relative;padding:12px 28px 10px;border-bottom:1px solid var(--acab-line);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.14),transparent 65%)}
+:root[data-tema=dia] .acab{background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%)}
+.acab .acab-tit,.acab .acab-der{position:relative;z-index:1}
+.acab-tit{display:flex;flex-direction:column;align-items:center}
+.acab h1.acab-h,.acab-tit h1.acab-h{margin:0;padding:0;display:flex;flex-direction:column;align-items:center;font-weight:400;font-size:inherit;line-height:normal;letter-spacing:normal;text-transform:none;gap:0;border:0;background:none}
+.acab-h .t-k{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:var(--acab-cel);letter-spacing:.02em;text-shadow:var(--acab-sombra)}
+.acab-h .t-m{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em;line-height:1.05;color:var(--acab-hi);text-shadow:var(--acab-sombra)}
+.acab-h .t-s{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.5em;margin:4px 0 0 .5em;color:var(--acab-cel);text-shadow:var(--acab-sombra)}
+.acab-bandera{display:flex;width:120px;height:4px;margin-top:8px;border-radius:3px;overflow:hidden}
+.acab-bandera b{flex:1;background:#74acdf} .acab-bandera b:nth-child(2){background:#fff}
+:root[data-tema=dia] .acab-bandera b:nth-child(2){background:#e6eaf0}
+.acab-der{color:var(--acab-mut);font-size:12.5px;text-align:right;position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.acab-der b{color:var(--acab-txt)}
+@media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
+  .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+</head>
+<body>
+<div class="acab">
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy de</span><span class="t-m">TASAS</span><span class="t-s">DE INTERÉS E ÍNDICES</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i></div>
+  <div class="acab-der"><span>Actualizado <b id="hora">—</b></span><span>Tasas de referencia, depósitos, préstamos, CER y UVA del BCRA</span></div>
+</div>
+
+<main>
+  <div class="kpis" id="kpis"><div class="vacio">Cargando datos del BCRA…</div></div>
+
+  <section class="card">
+    <h2>Evolución de las tasas</h2>
+    <p class="bajada">Tasas nominales anuales, en %. Tocá cada tasa para sumarla o sacarla del gráfico.</p>
+    <div class="chips" id="series"></div>
+    <div class="chips" id="periodos"></div>
+    <div class="graf" id="graf"><svg id="svg" viewBox="0 0 1000 320"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Todas las tasas que informa el BCRA</h2>
+      <p class="bajada">Último dato publicado y cambio en puntos básicos (pb) contra el dato anterior y contra hace 30 días.</p>
+      <div class="scroll"><table id="tabla"></table></div>
+    </section>
+    <section class="card">
+      <h2>Índices de ajuste e inflación</h2>
+      <p class="bajada">CER y UVA diarios; inflación del INDEC.</p>
+      <div class="scroll"><table id="indices"></table></div>
+      <h2 style="margin-top:18px">Tasa real</h2>
+      <p class="bajada">Tasa efectiva mensual (las de 1 día, capitalizando a diario) contra la última inflación mensual publicada.</p>
+      <div class="scroll"><table id="real"></table></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Fuente: BCRA, API de estadísticas monetarias (series diarias de tasas, CER y UVA; inflación del INDEC). El BCRA publica las tasas con uno o dos días hábiles de demora. TNA: tasa nominal anual; TEA: tasa efectiva anual; TEM: tasa efectiva mensual.
+  <div class="disc">La información es de carácter informativo y no constituye una recomendación de inversión. · Autor: <b>@brandoniagustin</b></div>
+</footer>
+
+<script>
+const API = "https://api.bcra.gob.ar/estadisticas/v4.0/monetarias/";
+// id de la serie en la API del BCRA, nombre, aclaración, grupo y color en el gráfico
+const TASAS = [
+  {id:44,  k:"tamar",  n:"TAMAR",  s:"bancos privados",                 g:"Tasas de referencia", c:"#d6a84b", tea:45},
+  {id:135, k:"tamart", n:"TAMAR",  s:"bancos públicos y privados",      g:"Tasas de referencia"},
+  {id:7,   k:"badlar", n:"BADLAR", s:"bancos privados",                 g:"Tasas de referencia", c:"#74acdf", tea:35},
+  {id:138, k:"badlart",n:"BADLAR", s:"bancos públicos y privados",      g:"Tasas de referencia"},
+  {id:8,   k:"tm20",   n:"TM20",   s:"bancos privados",                 g:"Tasas de referencia", c:"#b48ef0", tea:143},
+  {id:141, k:"tm20t",  n:"TM20",   s:"bancos públicos y privados",      g:"Tasas de referencia"},
+  {id:1190,k:"pfph",   n:"Plazo fijo", s:"en pesos, personas humanas",  g:"Depósitos", c:"#2fbf71"},
+  {id:1189,k:"pf",     n:"Plazo fijo", s:"en pesos, total",             g:"Depósitos"},
+  {id:1192,k:"pfpj",   n:"Plazo fijo", s:"en pesos, personas jurídicas",g:"Depósitos"},
+  {id:1191,k:"pfpsf",  n:"Plazo fijo", s:"en pesos, prestadores de servicios financieros", g:"Depósitos"},
+  {id:12,  k:"d30",    n:"Depósitos a 30 días", s:"en pesos",           g:"Depósitos"},
+  {id:1196,k:"vista",  n:"Cuentas remuneradas", s:"a la vista, prestadores de servicios financieros", g:"Depósitos", c:"#5fd3c0", cap:1},
+  {id:1193,k:"pfusd",  n:"Plazo fijo en dólares", s:"total",            g:"Depósitos", usd:true},
+  {id:1194,k:"pfusdph",n:"Plazo fijo en dólares", s:"personas humanas", g:"Depósitos", usd:true},
+  {id:150, k:"pases",  n:"Pases a 1 día", s:"entre terceros",           g:"Mercado de dinero", c:"#f0a35e", cap:1},
+  {id:146, k:"baibar", n:"BAIBAR (call)", s:"préstamos entre bancos privados", g:"Mercado de dinero", c:"#e58b89", cap:1},
+  {id:148, k:"call",   n:"Préstamos interbancarios", s:"total entidades locales", g:"Mercado de dinero", cap:1},
+  {id:145, k:"adel",   n:"Adelantos en cuenta corriente", s:"empresas, 1 a 7 días, $10 M o más", g:"Préstamos"},
+  {id:14,  k:"pers",   n:"Préstamos personales", s:"total",             g:"Préstamos"},
+  {id:2907,k:"pers180",n:"Préstamos personales", s:"hasta 180 días",    g:"Préstamos"},
+  {id:2913,k:"persl",  n:"Préstamos personales", s:"más de 180 días",   g:"Préstamos"},
+  {id:1220,k:"tarj",   n:"Tarjetas de crédito", s:"dato mensual",       g:"Préstamos"},
+];
+const OTRAS = [{id:30,k:"cer"},{id:31,k:"uva"},{id:27,k:"infm"},{id:28,k:"infa"},{id:45,k:"tamar_tea"},{id:35,k:"badlar_tea"},{id:143,k:"tm20_tea"}];
+const D = {};
+const $ = s => document.querySelector(s);
+const nf = (v,d=2) => v==null||isNaN(v) ? "—" : Number(v).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fd = f => f ? f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(0,4) : "";
+const fc = f => f ? f.slice(8,10)+"/"+f.slice(5,7) : "";
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const pbTxt = v => v==null||isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v>0.5?"up":v<-0.5?"down":"flat"}">${v>0.5?"▲":v<-0.5?"▼":"■"} ${nf(Math.abs(v),0)} pb</span>`;
+const pcTxt = (v,d=2) => v==null||isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"+":""}${nf(v,d)}%</span>`;
+// capitalización: las tasas a 1 día (pases, call, cuentas remuneradas) se capitalizan a diario; el resto, cada 30 días
+const capDe = k => ((TASAS.find(t=>t.k===k)||{}).cap)||30;
+const efec = (tna, cap, dias) => (Math.pow(1+tna/100*cap/365, dias/cap)-1)*100;
+const ult = k => { const s=D[k]||[]; return s[s.length-1]; };
+const ant = k => { const s=D[k]||[]; return s[s.length-2]; };
+const haceDias = (k,n) => { const s=D[k]||[]; const u=s[s.length-1]; if(!u) return null; const lim=new Date(u[0]); lim.setDate(lim.getDate()-n); const f=lim.toISOString().slice(0,10); for(let i=s.length-1;i>=0;i--) if(s[i][0]<=f) return s[i]; return null; };
+
+async function serie(id, desde){
+  const hoy = new Date().toISOString().slice(0,10);
+  const j = await fetch(`${API}${id}?desde=${desde}&hasta=${hoy}&limit=3000`).then(r=>r.json());
+  const det = (j.results&&j.results[0]&&j.results[0].detalle)||[];
+  return det.filter(x=>x.valor!=null).map(x=>[x.fecha.slice(0,10), +x.valor]).sort((a,b)=>a[0]<b[0]?-1:1);
+}
+
+async function cargar(){
+  const d = new Date(); d.setFullYear(d.getFullYear()-2); const desde = d.toISOString().slice(0,10);
+  const todas = [...TASAS, ...OTRAS];
+  await Promise.all(todas.map(t => serie(t.id, desde).then(s => D[t.k]=s).catch(()=> D[t.k]=[])));
+  if(!(D.tamar||[]).length && !(D.badlar||[]).length){ $("#kpis").innerHTML = '<div class="vacio">No se pudieron leer los datos del BCRA. Probá de nuevo en un rato.</div>'; return; }
+  kpis(); chips(); grafico(); tabla(); indices(); real();
+  $("#hora").textContent = new Date().toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"America/Argentina/Buenos_Aires"});
+}
+
+function spark(k, n=60){
+  const v=(D[k]||[]).slice(-n).map(x=>x[1]); if(v.length<2) return "";
+  const W=200,H=34,mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1;
+  const d=v.map((y,i)=>(i?"L":"M")+(i/(v.length-1)*W).toFixed(1)+" "+(3+(H-6)*(1-(y-mn)/r)).toFixed(1)).join("");
+  const col=v[v.length-1]>=v[0]?"var(--up)":"var(--down)";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W} ${H}L0 ${H}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function kpis(){
+  const tasa = (k, n, s) => { const u=ult(k), a=ant(k); if(!u) return "";
+    return `<div class="kpi"><span class="n">${n}</span><span class="s">${s}</span><span class="v">${nf(u[1])}%</span>
+      <span class="d"><span>TNA · ${fc(u[0])}</span>${a?pbTxt((u[1]-a[1])*100):""}</span>${spark(k)}</div>`; };
+  const indice = (k, n, s, dec) => { const u=ult(k), m=haceDias(k,30); if(!u) return "";
+    return `<div class="kpi"><span class="n">${n}</span><span class="s">${s}</span><span class="v">${nf(u[1],dec)}</span>
+      <span class="d"><span>${fc(u[0])} · 30 días</span>${m?pcTxt((u[1]/m[1]-1)*100):""}</span>${spark(k,120)}</div>`; };
+  $("#kpis").innerHTML = tasa("tamar","TAMAR","bancos privados") + tasa("badlar","BADLAR","bancos privados")
+    + tasa("pfph","Plazo fijo","personas humanas, en pesos") + tasa("pases","Pases a 1 día","entre terceros")
+    + indice("cer","CER","base 2/2/2002 = 1",4) + indice("uva","UVA","en pesos",2);
+}
+
+// ---- gráfico de evolución
+let SEL = new Set(["tamar","badlar","pfph","pases"]), PER = 180;
+function chips(){
+  const con = TASAS.filter(t=>t.c);
+  $("#series").innerHTML = con.map(t=>`<button class="chip ${SEL.has(t.k)?"on":""}" data-k="${t.k}"><i style="background:${t.c}"></i>${t.n}<small style="opacity:.7">${t.k==="pfph"?" personas":""}</small></button>`).join("")
+    + `<button class="chip ${SEL.has("infa")?"on":""}" data-k="infa"><i style="background:#c9d1d9"></i>Inflación interanual</button>`;
+  $("#periodos").innerHTML = `<span class="sep"></span>` + [[30,"1 mes"],[90,"3 meses"],[180,"6 meses"],[365,"1 año"],[730,"2 años"]].map(([d,t])=>`<button class="chip per ${PER===d?"on":""}" data-p="${d}">${t}</button>`).join("");
+  $("#series").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; const k=b.dataset.k; SEL.has(k)?SEL.delete(k):SEL.add(k); if(!SEL.size) SEL.add(k); chips(); grafico(); };
+  $("#periodos").onclick = e => { const b=e.target.closest("[data-p]"); if(!b) return; PER=+b.dataset.p; chips(); grafico(); };
+}
+function color(k){ return k==="infa" ? "#c9d1d9" : (TASAS.find(t=>t.k===k)||{}).c; }
+function nombre(k){ return k==="infa" ? "Inflación interanual" : k==="pfph" ? "Plazo fijo personas" : (TASAS.find(t=>t.k===k)||{}).n; }
+function grafico(){
+  const W=1000,H=320,pl=44,pr=14,pt=12,pb=28;
+  const finS = [...SEL].map(k=>ult(k)).filter(Boolean).map(u=>u[0]).sort().pop();
+  if(!finS){ $("#svg").innerHTML=""; return; }
+  const ini = new Date(finS); ini.setDate(ini.getDate()-PER); const desde = ini.toISOString().slice(0,10);
+  const S = [...SEL].map(k=>({k, v:(D[k]||[]).filter(x=>x[0]>=desde && x[0]<=finS)})).filter(s=>s.v.length);
+  // la inflación es mensual: se agrega el último dato anterior al período para que la línea arranque desde el borde
+  S.forEach(s=>{ if(s.k==="infa"){ const prev=(D.infa||[]).filter(x=>x[0]<desde).pop(); if(prev) s.v.unshift([desde,prev[1]]); s.v.push([finS,s.v[s.v.length-1][1]]); } });
+  const vals = S.flatMap(s=>s.v.map(x=>x[1])); if(!vals.length){ $("#svg").innerHTML=""; return; }
+  let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*.08||1; mn=Math.max(0,mn-pad); mx+=pad;
+  const t0=+new Date(desde), t1=+new Date(finS), X=f=>pl+(+new Date(f)-t0)/((t1-t0)||1)*(W-pl-pr), Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+  const paso = (mx-mn)>40?10:(mx-mn)>16?4:(mx-mn)>8?2:1, ys=[]; for(let v=Math.ceil(mn/paso)*paso; v<=mx; v+=paso) ys.push(v);
+  const meses=[]; const m0=new Date(desde); m0.setDate(1); m0.setMonth(m0.getMonth()+1);
+  const cada = PER>400?3:PER>200?2:1;
+  for(let m=new Date(m0); +m<=t1; m.setMonth(m.getMonth()+cada)) meses.push(m.toISOString().slice(0,10));
+  if(PER<=30){ meses.length=0; for(let d=new Date(desde); +d<=t1; d.setDate(d.getDate()+7)) meses.push(d.toISOString().slice(0,10)); }
+  $("#svg").innerHTML =
+    ys.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${nf(v,0)}%</text>`).join("")
+    + meses.map(f=>`<text x="${X(f)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${PER<=30?fc(f):MES[+f.slice(5,7)-1]+(f.slice(5,7)==="01"||PER>400?" "+f.slice(2,4):"")}</text>`).join("")
+    + S.map(s=>`<path d="${s.v.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+","+Y(x[1]).toFixed(1)).join("")}" fill="none" stroke="${color(s.k)}" stroke-width="2" ${s.k==="infa"?'stroke-dasharray="5 4"':""} stroke-linejoin="round"/>`).join("")
+    + `<line id="cruz" y1="${pt}" y2="${H-pb}" stroke="var(--line2)" stroke-dasharray="3 3" style="display:none"/>`;
+  const svg=$("#svg"), tip=$("#tip");
+  svg.onmousemove = e => {
+    const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W; if(x<pl||x>W-pr){ tip.style.display="none"; return; }
+    const t=t0+(x-pl)/(W-pl-pr)*(t1-t0), f=new Date(t).toISOString().slice(0,10);
+    const filas = S.map(s=>{ let p=null; for(const q of s.v){ if(q[0]<=f) p=q; else break; } return p&&{k:s.k,v:p[1],f:p[0]}; }).filter(Boolean);
+    if(!filas.length) return;
+    const fx = filas.map(p=>p.f).sort().pop();
+    const c=$("#cruz"); c.style.display=""; c.setAttribute("x1",X(fx)); c.setAttribute("x2",X(fx));
+    tip.innerHTML = `<b>${fd(fx)}</b>`+filas.map(p=>`<span><span style="color:${color(p.k)}">● ${nombre(p.k)}</span>${nf(p.v)}%</span>`).join("");
+    tip.style.display="block"; const px=(X(fx)/W)*r.width; tip.style.left=Math.min(r.width-tip.offsetWidth-4, px+12)+"px"; tip.style.top="10px";
+  };
+  svg.onmouseleave = () => { tip.style.display="none"; const c=$("#cruz"); if(c) c.style.display="none"; };
+}
+
+// ---- tabla con todas las tasas
+function tabla(){
+  let g="", h=`<thead><tr><th>Tasa</th><th>Último</th><th>Fecha</th><th>vs anterior</th><th>vs 30 días</th><th>TEA</th></tr></thead><tbody>`;
+  TASAS.forEach(t=>{
+    const u=ult(t.k); if(!u) return;
+    if(t.g!==g){ g=t.g; h+=`<tr class="grupo"><td colspan="6">${g}</td></tr>`; }
+    const a=ant(t.k), m=haceDias(t.k,30);
+    const teaOf = t.tea && ult(t.k+"_tea");
+    const tea = teaOf && teaOf[0]===u[0] ? teaOf[1] : efec(u[1], t.cap||30, 365);
+    h+=`<tr><td><b>${t.n}</b> <small>${t.s}</small></td><td>${nf(u[1])}%</td><td>${fd(u[0])}</td><td>${a?pbTxt((u[1]-a[1])*100):"—"}</td><td>${m?pbTxt((u[1]-m[1])*100):"—"}</td><td><small>${t.usd||t.k==="tarj"?"—":nf(tea)+"%"}</small></td></tr>`;
+  });
+  $("#tabla").innerHTML = h+"</tbody>";
+}
+
+// ---- CER, UVA e inflación
+function indices(){
+  const fila = (k, n, s, dec) => { const u=ult(k); if(!u) return "";
+    const a=ant(k), m=haceDias(k,30), y=(D[k]||[]).filter(x=>x[0]<u[0].slice(0,4)+"-01-01").pop();
+    return `<tr><td><b>${n}</b> <small>${s}</small></td><td>${nf(u[1],dec)}</td><td>${fd(u[0])}</td><td>${a?pcTxt((u[1]/a[1]-1)*100,3):"—"}</td><td>${m?pcTxt((u[1]/m[1]-1)*100):"—"}</td><td>${y?pcTxt((u[1]/y[1]-1)*100):"—"}</td></tr>`; };
+  const inf = (k, n) => { const u=ult(k); if(!u) return ""; const a=ant(k);
+    return `<tr><td><b>${n}</b> <small>${MES[+u[0].slice(5,7)-1]} ${u[0].slice(0,4)}</small></td><td>${nf(u[1],1)}%</td><td>${fd(u[0])}</td><td colspan="3"><small>mes anterior ${a?nf(a[1],1)+"%":"—"}</small></td></tr>`; };
+  $("#indices").innerHTML = `<thead><tr><th>Índice</th><th>Valor</th><th>Fecha</th><th>Diaria</th><th>30 días</th><th>En el año</th></tr></thead><tbody>`
+    + fila("cer","CER","base 2/2/02 = 1",4) + fila("uva","UVA","en pesos",2)
+    + `<tr class="grupo"><td colspan="6">Inflación (INDEC)</td></tr>` + inf("infm","Mensual") + inf("infa","Interanual") + `</tbody>`;
+}
+
+// ---- tasa real: TEM de cada tasa contra la última inflación mensual
+function real(){
+  const im = ult("infm"); if(!im){ $("#real").innerHTML=""; return; }
+  const fila = (k, n) => { const u=ult(k); if(!u) return ""; const tem=efec(u[1], capDe(k), 30), r=((1+tem/100)/(1+im[1]/100)-1)*100;
+    return `<tr><td><b>${n}</b></td><td>${nf(tem)}%</td><td>${nf(im[1],1)}%</td><td>${pcTxt(r)}</td></tr>`; };
+  $("#real").innerHTML = `<thead><tr><th>Tasa</th><th>TEM</th><th>Inflación ${MES[+im[0].slice(5,7)-1]}</th><th>Real mensual</th></tr></thead><tbody>`
+    + fila("tamar","TAMAR privados") + fila("badlar","BADLAR privados") + fila("pfph","Plazo fijo personas") + fila("vista","Cuentas remuneradas") + fila("pases","Pases a 1 día") + `</tbody>`;
+}
+
+cargar();
+window.addEventListener("resize", () => grafico());
+</script>
+<script src="/nav.js"></script>
+</body>
+</html>
