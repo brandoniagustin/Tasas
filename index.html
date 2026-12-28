@@ -61,6 +61,11 @@
   .scroll{overflow-x:auto}
   .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
   .vacio{color:var(--mut);font-size:13px;padding:12px 0}
+  .ix-pie{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0 8px}
+  .ix-pie h3{margin:0;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .btn{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer}
+  .btn:hover{border-color:var(--line2)}
+  #ix-tabla{max-height:420px;overflow:auto}
   footer{color:var(--mut);font-size:12px;padding:6px 28px 28px;line-height:1.6}
   footer .disc{margin-top:6px}
   @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
@@ -119,6 +124,16 @@
     <div class="chips" id="series"></div>
     <div class="chips" id="periodos"></div>
     <div class="graf" id="graf"><svg id="svg" viewBox="0 0 1000 320"></svg><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="card" id="c-ix">
+    <h2>UVA y CER: evolución</h2>
+    <p class="bajada">Valor diario que publica el BCRA. La UVA se usa en créditos y plazos fijos UVA; el CER, en los bonos que ajustan por inflación.</p>
+    <div class="chips" id="ix-sel"></div>
+    <div class="chips" id="ix-per"></div>
+    <div class="graf"><svg id="ix-svg" viewBox="0 0 1000 300"></svg><div class="tip" id="ix-tip"></div></div>
+    <div class="ix-pie"><h3 id="ix-tit">Serie histórica</h3><span><button class="btn" id="ix-modo">Ver día por día</button> <button class="btn" id="ix-csv">Descargar CSV</button></span></div>
+    <div class="scroll" id="ix-tabla"></div>
   </section>
 
   <div class="grid2">
@@ -196,9 +211,11 @@ async function serie(id, desde){
 async function cargar(){
   const d = new Date(); d.setFullYear(d.getFullYear()-2); const desde = d.toISOString().slice(0,10);
   const todas = [...TASAS, ...OTRAS];
-  await Promise.all(todas.map(t => serie(t.id, desde).then(s => D[t.k]=s).catch(()=> D[t.k]=[])));
+  const d3 = new Date(); d3.setFullYear(d3.getFullYear()-3); const desde3 = d3.toISOString().slice(0,10);   // CER y UVA: 3 años, para la variación interanual de 2 años
+  await Promise.all(todas.map(t => serie(t.id, (t.k==="cer"||t.k==="uva")?desde3:desde).then(s => D[t.k]=s).catch(()=> D[t.k]=[])));
+  D.uva_ia = interanual(D.uva||[]);
   if(!(D.tamar||[]).length && !(D.badlar||[]).length){ $("#kpis").innerHTML = '<div class="vacio">No se pudieron leer los datos del BCRA. Probá de nuevo en un rato.</div>'; return; }
-  kpis(); chips(); grafico(); tabla(); indices(); real();
+  kpis(); chips(); grafico(); tabla(); indices(); real(); ixChips(); ixGrafico(); ixTabla();
   $("#hora").textContent = new Date().toLocaleString("es-AR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"America/Argentina/Buenos_Aires"});
 }
 
@@ -227,13 +244,20 @@ let SEL = new Set(["tamar","badlar","pfph","pases"]), PER = 180;
 function chips(){
   const con = TASAS.filter(t=>t.c);
   $("#series").innerHTML = con.map(t=>`<button class="chip ${SEL.has(t.k)?"on":""}" data-k="${t.k}"><i style="background:${t.c}"></i>${t.n}<small style="opacity:.7">${t.k==="pfph"?" personas":""}</small></button>`).join("")
-    + `<button class="chip ${SEL.has("infa")?"on":""}" data-k="infa"><i style="background:#c9d1d9"></i>Inflación interanual</button>`;
+    + `<button class="chip ${SEL.has("infa")?"on":""}" data-k="infa"><i style="background:#c9d1d9"></i>Inflación interanual</button>`
+    + `<button class="chip ${SEL.has("uva_ia")?"on":""}" data-k="uva_ia"><i style="background:${UVA_C}"></i>UVA <small style="opacity:.7">var. interanual</small></button>`;
   $("#periodos").innerHTML = `<span class="sep"></span>` + [[30,"1 mes"],[90,"3 meses"],[180,"6 meses"],[365,"1 año"],[730,"2 años"]].map(([d,t])=>`<button class="chip per ${PER===d?"on":""}" data-p="${d}">${t}</button>`).join("");
   $("#series").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; const k=b.dataset.k; SEL.has(k)?SEL.delete(k):SEL.add(k); if(!SEL.size) SEL.add(k); chips(); grafico(); };
   $("#periodos").onclick = e => { const b=e.target.closest("[data-p]"); if(!b) return; PER=+b.dataset.p; chips(); grafico(); };
 }
-function color(k){ return k==="infa" ? "#c9d1d9" : (TASAS.find(t=>t.k===k)||{}).c; }
-function nombre(k){ return k==="infa" ? "Inflación interanual" : k==="pfph" ? "Plazo fijo personas" : (TASAS.find(t=>t.k===k)||{}).n; }
+const UVA_C = "#ff8fb3";
+function color(k){ return k==="infa" ? "#c9d1d9" : k==="uva_ia" ? UVA_C : (TASAS.find(t=>t.k===k)||{}).c; }
+function nombre(k){ return k==="infa" ? "Inflación interanual" : k==="uva_ia" ? "UVA var. interanual" : k==="pfph" ? "Plazo fijo personas" : (TASAS.find(t=>t.k===k)||{}).n; }
+// variación contra el mismo día (o el anterior publicado) de un año antes
+function interanual(s){ const out=[]; let j=0;
+  for(const [f,v] of s){ const a=new Date(f); a.setFullYear(a.getFullYear()-1); const fa=a.toISOString().slice(0,10);
+    while(j+1<s.length && s[j+1][0]<=fa) j++; if(s[j] && s[j][0]<=fa && fa.slice(0,7)===s[j][0].slice(0,7)) out.push([f,(v/s[j][1]-1)*100]); }
+  return out; }
 function grafico(){
   const W=1000,H=320,pl=44,pr=14,pt=12,pb=28;
   const finS = [...SEL].map(k=>ult(k)).filter(Boolean).map(u=>u[0]).sort().pop();
@@ -304,8 +328,58 @@ function real(){
     + fila("tamar","TAMAR privados") + fila("badlar","BADLAR privados") + fila("pfph","Plazo fijo personas") + fila("vista","Cuentas remuneradas") + fila("pases","Pases a 1 día") + `</tbody>`;
 }
 
+// ---- UVA y CER: gráfico propio y serie histórica
+let IX = "uva", IXPER = 365, IXDIA = false;
+const IXN = {uva:{n:"UVA", s:"en pesos", d:2, c:"#ff8fb3"}, cer:{n:"CER", s:"base 2/2/2002 = 1", d:4, c:"#5fd3c0"}};
+function ixChips(){
+  $("#ix-sel").innerHTML = Object.entries(IXN).map(([k,o])=>`<button class="chip ${IX===k?"on":""}" data-k="${k}"><i style="background:${o.c}"></i>${o.n}</button>`).join("");
+  $("#ix-per").innerHTML = `<span class="sep"></span>` + [[30,"1 mes"],[90,"3 meses"],[180,"6 meses"],[365,"1 año"],[730,"2 años"],[1095,"3 años"]].map(([d,t])=>`<button class="chip per ${IXPER===d?"on":""}" data-p="${d}">${t}</button>`).join("");
+  $("#ix-sel").onclick = e => { const b=e.target.closest("[data-k]"); if(!b) return; IX=b.dataset.k; ixChips(); ixGrafico(); ixTabla(); };
+  $("#ix-per").onclick = e => { const b=e.target.closest("[data-p]"); if(!b) return; IXPER=+b.dataset.p; ixChips(); ixGrafico(); };
+  $("#ix-modo").onclick = () => { IXDIA=!IXDIA; ixTabla(); };
+  $("#ix-csv").onclick = () => { const s=D[IX]||[], o=IXN[IX];
+    const csv = "fecha;"+o.n+"\n" + s.map(([f,v])=>f+";"+String(v.toFixed(o.d)).replace(".",",")).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"})); a.download=o.n+"_BCRA.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+}
+function ixGrafico(){
+  const s=D[IX]||[], o=IXN[IX], svg=$("#ix-svg"), tip=$("#ix-tip"); if(!s.length){ svg.innerHTML=""; return; }
+  const W=1000,H=300,pl=62,pr=14,pt=12,pb=28, fin=s[s.length-1][0], ini=new Date(fin); ini.setDate(ini.getDate()-IXPER);
+  const desde=ini.toISOString().slice(0,10), v=s.filter(x=>x[0]>=desde); if(v.length<2){ svg.innerHTML=""; return; }
+  let mn=Math.min(...v.map(x=>x[1])), mx=Math.max(...v.map(x=>x[1])); const pad=(mx-mn)*.08||1; mn-=pad; mx+=pad;
+  const t0=+new Date(v[0][0]), t1=+new Date(fin), X=f=>pl+(+new Date(f)-t0)/((t1-t0)||1)*(W-pl-pr), Y=y=>pt+(1-(y-mn)/(mx-mn))*(H-pt-pb);
+  const raw=(mx-mn)/5, mag=Math.pow(10,Math.floor(Math.log10(raw))), paso=[1,2,2.5,5,10].map(m=>m*mag).find(p=>p>=raw), ys=[];
+  for(let y=Math.ceil(mn/paso)*paso; y<=mx; y+=paso) ys.push(y);
+  const marcas=[]; if(IXPER<=30){ for(let d=new Date(v[0][0]); +d<=t1; d.setDate(d.getDate()+7)) marcas.push(d.toISOString().slice(0,10)); }
+  else { const cada=IXPER>800?4:IXPER>400?3:IXPER>200?2:1, m=new Date(v[0][0]); m.setDate(1); m.setMonth(m.getMonth()+1); for(; +m<=t1; m.setMonth(m.getMonth()+cada)) marcas.push(m.toISOString().slice(0,10)); }
+  const d=v.map((x,i)=>(i?"L":"M")+X(x[0]).toFixed(1)+","+Y(x[1]).toFixed(1)).join("");
+  svg.innerHTML = ys.map(y=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--row)"/><text x="${pl-6}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${nf(y, paso<1?2:0)}</text>`).join("")
+    + marcas.map(f=>`<text x="${X(f)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${IXPER<=30?fc(f):MES[+f.slice(5,7)-1]+" "+f.slice(2,4)}</text>`).join("")
+    + `<path d="${d}L${X(fin)},${H-pb}L${X(v[0][0])},${H-pb}Z" fill="${o.c}" opacity=".08"/><path d="${d}" fill="none" stroke="${o.c}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<line id="ix-cruz" y1="${pt}" y2="${H-pb}" stroke="var(--line2)" stroke-dasharray="3 3" style="display:none"/><circle id="ix-pt" r="4.5" fill="${o.c}" style="display:none"/>`;
+  svg.onmousemove = e => { const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W; if(x<pl||x>W-pr){ tip.style.display="none"; return; }
+    const f=new Date(t0+(x-pl)/(W-pl-pr)*(t1-t0)).toISOString().slice(0,10); let p=v[0]; for(const q of v){ if(q[0]<=f) p=q; else break; }
+    const a=v[0], c=$("#ix-cruz"), pp=$("#ix-pt"); c.style.display=""; c.setAttribute("x1",X(p[0])); c.setAttribute("x2",X(p[0])); pp.style.display=""; pp.setAttribute("cx",X(p[0])); pp.setAttribute("cy",Y(p[1]));
+    tip.innerHTML=`<b>${fd(p[0])}</b><span><span style="color:${o.c}">● ${o.n}</span>${nf(p[1],o.d)}</span><span><span>desde el inicio</span>${pcTxt((p[1]/a[1]-1)*100)}</span>`;
+    tip.style.display="block"; const px=X(p[0])/W*r.width; tip.style.left=Math.min(r.width-tip.offsetWidth-4, px+12)+"px"; tip.style.top="10px"; };
+  svg.onmouseleave = () => { tip.style.display="none"; $("#ix-cruz").style.display="none"; $("#ix-pt").style.display="none"; };
+}
+function ixTabla(){
+  const s=D[IX]||[], o=IXN[IX], box=$("#ix-tabla"); if(!s.length){ box.innerHTML='<div class="vacio">Sin datos del BCRA por ahora.</div>'; return; }
+  const haceUnAnio = f => { const a=new Date(f); a.setFullYear(a.getFullYear()-1); const fa=a.toISOString().slice(0,10); let p=null; for(const q of s){ if(q[0]<=fa) p=q; else break; } return p && p[0].slice(0,7)===fa.slice(0,7) ? p : null; };
+  let filas, cab;
+  if(IXDIA){ const v=s.slice(-90).reverse(); cab=["Fecha",o.n,"Diaria","Interanual"];
+    filas=v.map((x,i)=>{ const a=s[s.length-2-i], y=haceUnAnio(x[0]); return `<tr><td>${fd(x[0])}</td><td>${nf(x[1],o.d)}</td><td>${a?pcTxt((x[1]/a[1]-1)*100,3):"—"}</td><td>${y?pcTxt((x[1]/y[1]-1)*100):"—"}</td></tr>`; });
+    $("#ix-tit").textContent = `${o.n} día por día · últimos 90 días`; $("#ix-modo").textContent = "Ver mes a mes";
+  } else { const fm=[]; s.forEach((x,i)=>{ const n=s[i+1]; if(!n || n[0].slice(0,7)!==x[0].slice(0,7)) fm.push(x); });
+    const v=fm.reverse(); cab=["Mes",o.n+" (último día)","Mensual","Interanual"];
+    filas=v.map((x,i)=>{ const a=v[i+1], y=haceUnAnio(x[0]), parcial=x===s[s.length-1]; return `<tr><td>${MES[+x[0].slice(5,7)-1]} ${x[0].slice(0,4)}${parcial?` <small>al ${fc(x[0])}</small>`:""}</td><td>${nf(x[1],o.d)}</td><td>${a?pcTxt((x[1]/a[1]-1)*100):"—"}</td><td>${y?pcTxt((x[1]/y[1]-1)*100):"—"}</td></tr>`; });
+    $("#ix-tit").textContent = `${o.n} mes a mes · valor del último día de cada mes`; $("#ix-modo").textContent = "Ver día por día"; }
+  box.innerHTML = `<table><thead><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table>`;
+}
+
 cargar();
-window.addEventListener("resize", () => grafico());
+window.addEventListener("resize", () => { grafico(); ixGrafico(); });
+
 </script>
 <script src="/nav.js"></script>
 <style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
